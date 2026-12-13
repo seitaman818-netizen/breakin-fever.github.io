@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ブレイキンフィーバー</title>
+<meta name="claude:search" content="ブレイキンのB-Boy・B-Girlとして世界一を目指すスロット育成ゲーム。7本のドラムを回してトップロックやフットワーク、正確性などの力を上げ、競技の大会とRed Bull BC Oneの予選やシードを勝ち上がり、年齢とともに衰える体やけが、覚醒イベントを乗り越えて公園のサイファーから世界大会までバトルを勝ち抜く。B-BoyとB-Girlの部門を選べる。ウインドミルやエアフレアなど実際の技を集める図鑑つき。ストリートのポスター風の青い画面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1534d6;--bg2:#0f259c;--panel:#0a1660;--ink:#ffffff;--dim:#c3ccff;--acc:#ffe100;--hot:#ff2d3d;--gold:#ffe100;--card:#f2e6cf}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "M PLUS 1p",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,.disp{font-family:"Dela Gothic One","M PLUS 1p",sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.wrap{max-width:900px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#0a1660}
+header .wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:12px}
+header h1{font-size:clamp(24px,5.5vw,34px);flex:1;letter-spacing:.02em}
+header h1 span{color:var(--hot)}
+.chip{background:#0a1660;color:#fff;border-radius:999px;padding:4px 12px;font-size:14px;white-space:nowrap}
+.chip b{color:var(--acc)}
+@media(max-width:480px){header h1{flex-basis:100%;white-space:nowrap}}
+</style>
+<header><div class="wrap">
+  <h1>ブレイキン<span>フィーバー</span></h1>
+  <div class="chip">技図鑑 <b id="colCount">0</b>/<span id="colTotal">0</span></div>
+  <div class="chip"><b id="age">12</b>歳</div>
+  <div class="chip">敗戦 <b id="lossCount">0</b></div>
+</div></header>
+
+<style>
+.stage{position:relative;overflow:hidden;background:repeating-linear-gradient(115deg,transparent 0 46px,rgba(255,255,255,.035) 46px 92px),var(--bg)}
+.circle{position:absolute;left:50%;top:58%;width:min(900px,160vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:3px dashed rgba(255,255,255,.12);pointer-events:none}
+.now-ev{position:relative;padding-top:16px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.now-ev small{color:var(--dim);font-size:13px}
+.now-ev .disp{font-size:clamp(20px,4.6vw,28px);flex:1}
+.gsel{display:flex;background:var(--panel);border-radius:999px;padding:3px}
+.gsel button{border:0;background:transparent;border-radius:999px;padding:8px 14px;font-weight:800;font-size:14px;min-height:40px;color:var(--dim)}
+.gsel button[aria-pressed=true]{background:var(--acc);color:#0a1660}
+.schedw{position:relative;margin-top:12px}
+#schedHead{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--dim)}
+.sched{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sched div{background:var(--panel);border-radius:10px;padding:8px;border:2px solid transparent}
+.sched small{display:block;font-size:11px;color:var(--dim)}
+.sched b{display:block;font-size:14px;line-height:1.25;margin:2px 0}
+.sched span{font-size:12px;font-weight:800;color:var(--acc)}
+.sched .next{border-color:var(--hot)}.sched .next span{color:var(--hot)}
+.sched .past{background:var(--bg2)}
+.status .tag{background:var(--panel);color:#fff;border:1px solid var(--acc)}
+.road{padding-top:10px;position:relative}
+.road .row{display:flex;gap:3px;align-items:flex-start;margin-bottom:6px}
+.road .row>b{flex:none;width:5.4em;font-size:12px;line-height:1.2;padding-top:0}
+.road .row div{flex:1;text-align:center;font-size:11px;color:var(--dim);line-height:1.25}
+.road i{display:block;height:8px;border-radius:4px;background:var(--panel);margin-bottom:4px}
+.road .done i{background:var(--acc)}.road .now i{background:var(--hot)}.road .now{color:#fff;font-weight:800}
+.road .skip i{background:repeating-linear-gradient(90deg,var(--acc) 0 4px,transparent 4px 8px)}.road .skip{opacity:.7}
+.road .seed{margin:0;font-size:13px;font-weight:800;color:var(--acc)}
+.meter{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0;position:relative}
+.meter div{background:var(--panel);border-radius:12px;padding:10px 14px}
+.meter small{display:block;color:var(--dim);font-size:13px}
+.meter .disp{font-size:clamp(32px,8vw,46px)}
+#power{color:var(--acc)}
+.status{display:flex;gap:6px;flex-wrap:wrap;position:relative;min-height:0}
+.status span{font-size:13px;font-weight:800;border-radius:6px;padding:3px 10px;margin-top:10px}
+.status .inj{background:#fff;color:var(--hot)}.status .aw{background:var(--acc);color:#0a1660;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{box-shadow:0 0 14px var(--acc)}}
+.bar{height:8px;background:var(--bg2);border-radius:4px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--hot);width:0;transition:width .5s}
+</style>
+<section class="stage"><div class="circle"></div><div class="wrap">
+  <div class="now-ev"><small>次の大会</small><span class="disp" id="evName">近所の公園サイファー</span><div class="gsel" role="group" aria-label="部門"><button data-g="boy" aria-pressed="true">B-Boy</button><button data-g="girl" aria-pressed="false">B-Girl</button></div></div>
+  <div class="status" id="status"></div>
+  <div class="schedw"><p id="schedHead">今年の予定</p><div class="sched" id="sched"></div></div>
+  <div class="road" id="road"></div>
+  <div class="meter">
+    <div><small>バトル力</small><span class="disp" id="power">0</span></div>
+    <div><small id="goalLabel">次の大会まで</small><span class="disp" id="goal">0</span><div class="bar"><i id="goalBar"></i></div></div>
+  </div>
+
+<style>
+.reels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;position:relative}
+.reel{background:var(--panel);border:3px solid var(--panel);border-radius:14px;padding:8px;text-align:center;transition:border-color .2s,box-shadow .2s}
+.reel small{display:block;font-size:12px;font-weight:800;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sta{display:flex;flex-direction:column;justify-content:center}
+.sta .disp{font-size:clamp(30px,8vw,48px);margin:8px 0 4px}
+.sta .unit{font-size:13px;color:var(--dim)}
+.sta .bar i{background:#9dff6a}.sta.low .bar i{background:var(--hot)}
+.win{margin:6px 0;height:clamp(62px,14vw,92px);border-radius:10px;background:var(--card);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 6px 10px rgba(0,0,0,.35),inset 0 -6px 10px rgba(0,0,0,.2)}
+.win span{font-family:"Dela Gothic One",sans-serif;font-size:clamp(38px,9vw,64px);color:#0a1660;line-height:1}
+.reel.spin .win span{filter:blur(2px);animation:roll .08s linear infinite}
+@keyframes roll{from{transform:translateY(-30%)}to{transform:translateY(30%)}}
+.reel.seven{border-color:var(--acc);box-shadow:0 0 18px rgba(255,225,0,.6)}
+.reel.seven .win span{color:var(--hot)}
+.reel.pop{animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.07)}}
+.reel .val{font-size:14px}.reel .val b{color:var(--acc);font-size:18px}
+@media(max-width:420px){.reels{gap:5px}.reel{padding:5px;border-width:2px}.reel small{font-size:10px}.reel .val{font-size:12px}}
+</style>
+  <div class="reels" id="reels"></div>
+
+<style>
+.msg{margin:14px 0;background:#fff;color:#0a1660;border-radius:14px;padding:12px 16px;min-height:96px;position:relative}
+.msg b{display:block;font-size:17px}
+.msg p{margin:2px 0 0;font-size:15px}
+.msg .judge{display:flex;gap:6px;margin-top:6px}
+.msg .judge span{font-size:12px;font-weight:800;padding:2px 8px;border-radius:4px;background:#e7e9f7}
+.msg .judge .w{background:var(--hot);color:#fff}
+.ctrl{display:flex;justify-content:center;padding:6px 0 14px;position:relative}
+#go{width:128px;height:128px;border-radius:50%;border:6px solid #fff;background:radial-gradient(circle at 35% 30%,#ff8a93,var(--hot) 45%,#b00012);font-family:"Dela Gothic One",sans-serif;font-size:20px;line-height:1.1;color:#fff;box-shadow:0 8px 0 #6b000b,0 14px 24px rgba(0,0,0,.45);transition:transform .1s}
+#go:active{transform:translateY(5px);box-shadow:0 3px 0 #6b000b}
+#go:disabled{filter:grayscale(.6) brightness(.8);cursor:default}
+.opts{display:flex;justify-content:center;padding-bottom:22px;position:relative}
+#skipAll{border:2px solid var(--panel);background:var(--panel);color:var(--dim);border-radius:999px;padding:8px 16px;font-size:14px;font-weight:800;min-height:44px}
+#skipAll[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#0a1660}
+#skipAll[aria-pressed=true]::before{content:"✓ "}
+.road .locked{opacity:.45}
+.fever .stage{animation:flash .25s 6 alternate}
+@keyframes flash{to{background-color:#ff2d3d}}
+</style>
+  <div class="msg" id="msg"><b>段ボール1枚から、世界へ</b><p>1回押すと1期（4か月）が過ぎ、7本のドラムの数字が力になる。1年は3期：前期はいろんなバトルイベント（ランダム）、中期は競技の大会、後期は Red Bull BC One。クルー加入やDリーガーなどのイベントも起きる。体が動くうちに World Final の頂点へ。</p></div>
+  <div class="ctrl"><button id="go" aria-label="ドラムを回す">サークルへ</button></div>
+  <div class="opts"><button id="skipAll" aria-pressed="false">結果発表をスキップ</button></div>
+</div></section>
+
+<style>
+.col{background:var(--panel);padding:24px 0 40px}
+.col h2{font-size:24px;margin-bottom:4px}
+.col p{color:var(--dim);margin:0 0 14px;font-size:14px}
+.cat{font-weight:800;margin:16px 0 8px;font-size:15px;color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.card{border-radius:10px;padding:10px;background:var(--bg2);min-height:80px;font-size:14px;position:relative}
+.card em{font-style:normal;font-size:11px;font-weight:800;border-radius:4px;padding:1px 6px;background:#fff;color:#0a1660}
+.card.R em{background:#7ad0ff}.card.SR em{background:#9dff6a}.card.SSR em{background:var(--acc)}
+.card.SSR{box-shadow:inset 0 0 0 2px var(--acc)}
+.card b{display:block;margin-top:4px;line-height:1.3}
+.card.lock{background:transparent;border:2px dashed var(--bg2);color:#6f7bc4}
+.card .new{position:absolute;top:6px;right:8px;color:var(--hot);font-weight:800;font-size:12px}
+.note{font-size:12px!important;margin-top:18px!important}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button{background:transparent;border:1px solid var(--bg);border-radius:8px;padding:10px 14px;color:var(--dim);font-size:14px;min-height:44px}
+#wipe.armed{background:var(--hot);border-color:var(--hot);color:#fff}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-140%);background:var(--acc);color:#0a1660;font-weight:800;padding:10px 18px;border-radius:999px;transition:transform .3s;z-index:9;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.toast.show{transform:translate(-50%,0)}
+</style>
+<section class="col"><div class="wrap">
+  <h2>技図鑑</h2>
+  <p>回すたびに技をひとつ覚える（けがの間は覚えない）。7が多いほど、覚醒中ほど難しい技が出やすい。図鑑はこのブラウザに保存され、引退しても残る。</p>
+  <div id="grid"></div>
+  <p class="note">大会名は実在の大会をもとにしたファン向けの試作で、各大会や選手とは関係ありません。部門が分かれている大会は、選んだ部門（B-Boy／B-Girl）で出場します。前期の大会は、出られる大会の中から毎年ランダムに決まります。競技の大会は、バトル力が全日本の出場ラインに届くと出られます。D.LEAGUE のチーム名とクルー名も架空です。BC One のシード：その年の DANCE ALIVE FINAL で優勝、全日本以上の大会でベスト4以上、または前年の日本予選ベスト4以上なら日本予選から。その年の世界選手権で優勝か、前年の World Final 準優勝以上なら World Final から。対戦相手と審査員の名前は、実在のダンサーから着想を得た架空の名前です。勝ち負けは乱数で決まり、実際の実力とは関係ありません。</p>
+  <div class="btns"><button id="reset">キャリアを最初から（図鑑は残る）</button><button id="wipe">図鑑をリセット</button></div>
+</div></section>
+<style>
+#result{position:fixed;inset:0;background:rgba(5,10,50,.75);display:grid;place-items:center;padding:16px;z-index:20}
+#result[hidden]{display:none}
+.res{background:#fff;color:#0a1660;border-radius:18px;width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.res .top{background:var(--acc);padding:18px 20px 14px}
+.res .rk{margin:0;font-weight:800;font-size:14px;color:var(--hot)}
+.res h2{font-size:clamp(30px,8vw,44px)}
+.res .lead{margin:4px 0 0}
+.res .in{padding:16px 20px 20px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nums div{background:#eef0fb;border-radius:10px;padding:8px;font-size:12px;text-align:center}
+.nums b{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:26px;line-height:1.1}
+.best{font-weight:800;margin:12px 0 0}
+.res h3{font-size:15px;margin:16px 0 6px}
+.sts div{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3em;align-items:center;gap:8px;font-size:13px;margin:4px 0}
+.sts i{display:block;height:10px;border-radius:5px;background:var(--bg)}
+.sts b{text-align:right}
+.log{list-style:none;padding:0;margin:0;font-size:14px}
+.log li{display:flex;gap:10px;padding:6px 0;border-bottom:1px solid #e3e6f5}
+.log li span{flex:none;width:3em;font-weight:800;color:#6b74b0}
+.log .Lwin{font-weight:800}.log .Lwin span{color:var(--hot)}.log .Linj{color:#a3002a}.log .Law{color:#1534d6}.log .Lev{color:#0a7a3a}
+.foot{font-size:13px;color:#555c8a;margin:12px 0 0}
+.rbtn{display:flex;gap:8px;padding:0 20px 20px;flex-wrap:wrap}
+.rbtn button{flex:1;min-height:48px;border-radius:12px;border:2px solid #0a1660;background:#fff;font-weight:800;color:#0a1660}
+.rbtn #resNew{background:var(--hot);border-color:var(--hot);color:#fff}
+</style>
+<style>
+#battle{position:fixed;inset:0;background:rgba(5,10,50,.85);display:grid;place-items:center;padding:16px;z-index:19}
+#battle[hidden]{display:none}
+.bt{background:var(--panel);border:3px solid var(--acc);border-radius:18px;width:min(520px,100%);padding:18px;text-align:center}
+.bt small{display:block;color:var(--dim);font-size:13px}
+.bt h2{font-size:clamp(20px,5vw,26px);margin:2px 0 12px}
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;font-weight:800}
+.vs span{background:var(--bg);border-radius:10px;padding:8px;font-size:14px}
+.vs b{font-family:"Dela Gothic One",sans-serif;font-weight:400;color:var(--acc)}
+#bScore{font-family:"Dela Gothic One",sans-serif;font-size:44px;margin:10px 0 6px}
+#bJudges{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+#bJudges li{display:flex;justify-content:space-between;gap:8px;background:var(--bg2);border-radius:10px;padding:10px 12px;transition:background .2s}
+#bJudges .jn{font-size:14px;text-align:left}
+#bJudges .jn small{display:block;font-size:11px;opacity:.75}
+#bPrev{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+#bPrev span{font-size:12px;background:var(--bg2);border-radius:6px;padding:2px 8px;color:var(--dim)}
+#bJudges .jv{font-weight:800}
+#bJudges .think{animation:think .35s infinite alternate}
+@keyframes think{to{background:#24409e}}
+#bJudges .me{background:var(--acc);color:#0a1660}
+#bJudges .rv{background:#fff;color:var(--hot)}
+#bVerdict{font-family:"Dela Gothic One",sans-serif;font-size:52px;line-height:1.1;min-height:0;margin-top:8px}
+#bVerdict.w{color:var(--acc)}#bVerdict.l{color:var(--hot)}
+#bSkip{margin-top:10px;min-height:44px;width:100%;border:1px solid var(--dim);border-radius:12px;background:transparent;color:var(--dim);font-weight:800;font-size:15px}
+#bSkip[hidden],#bTour[hidden]{display:none}
+#bTour{margin-top:8px;min-height:44px;width:100%;border:0;background:transparent;color:var(--dim);font-size:14px;text-decoration:underline}
+#bOk{margin-top:10px;min-height:48px;width:100%;border:0;border-radius:12px;background:var(--hot);color:#fff;font-weight:800;font-size:16px}
+</style>
+<div id="battle" hidden role="dialog" aria-modal="true" aria-label="バトルの判定"><div class="bt">
+  <small id="bEv"></small><div id="bPrev"></div><h2 id="bFight"></h2>
+  <div class="vs"><span id="bMe"></span><b>VS</b><span id="bRv"></span></div>
+  <div id="bScore" aria-live="polite">0 - 0</div>
+  <ul id="bJudges"></ul>
+  <div id="bVerdict" aria-live="polite"></div>
+  <button id="bSkip">この試合の発表をスキップ</button>
+  <button id="bTour">大会の結果まで飛ばす</button>
+  <button id="bOk" hidden>結果を見る</button>
+</div></div>
+<style>
+#evm{position:fixed;inset:0;background:rgba(5,10,50,.8);display:grid;place-items:center;padding:16px;z-index:21}
+#evm[hidden]{display:none}
+.ebox{background:#fff;color:#0a1660;border-radius:18px;width:min(460px,100%);overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.ebox .eh{padding:14px 18px;background:var(--acc)}
+.ebox.bad .eh{background:var(--hot);color:#fff}
+.ebox .eh small{display:inline-block;font-weight:800;font-size:12px;background:#0a1660;color:#fff;border-radius:6px;padding:2px 8px;margin-right:6px}
+.ebox .eh span{font-size:13px;font-weight:800}
+#eTitle{font-size:clamp(24px,6vw,32px);margin-top:6px}
+.ebox .eb{padding:14px 18px 18px}
+#eText{margin:0 0 10px}
+#eFx{margin:0;padding:10px 12px 10px 28px;background:#eef0fb;border-radius:10px;font-size:14px;font-weight:700}
+#eFx li{margin:3px 0}
+#eOk{margin-top:14px;width:100%;min-height:48px;border:0;border-radius:12px;background:#0a1660;color:#fff;font-weight:800;font-size:16px}
+</style>
+<div id="evm" hidden role="dialog" aria-modal="true" aria-labelledby="eTitle"><div class="ebox" id="eBox">
+  <div class="eh"><small id="eKind"></small><span id="eWhen"></span><h2 id="eTitle"></h2></div>
+  <div class="eb"><p id="eText"></p><ul id="eFx"></ul><button id="eOk">OK</button></div>
+</div></div>
+<div id="result" hidden role="dialog" aria-modal="true" aria-label="キャリアのリザルト"><div class="res"><div id="resBody"></div><div class="rbtn"><button id="resClose">閉じる</button><button id="resNew">新しいキャリア</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const STATS=[["top","トップロック"],["foot","フットワーク"],["power","パワームーブ"],["freeze","フリーズ"],["acc","正確性"],["music","ミュージカリティ"],["orig","オリジナリティ"]];
+// d:1 の大会は B-Boy / B-Girl 部門が分かれている。need は出場に必要なバトル力、str は相手の強さ、r は地域（審査員と相手）、k:3 は3試合制
+// 1年は3期：前期＝BC One 以外のバトル、中期＝競技ブレイキン、後期＝Red Bull BC One
+// 前期：BC One 以外のバトル。毎年、出られる大会の中からランダムで1つ（優勝した大会にもまた出られる）。配列は同じ期に続けて戦う大会
+const OPEN=[
+ [{n:"地元のバトルイベント 1on1",s:"地元バトル",need:0,str:60,r:"jp",k:3,story:"地元のジャムで優勝。段ボールの上でラウンドを重ねた。"}],
+ [{n:"ストリートのサイファーバトル",s:"サイファーバトル",need:30,str:90,r:"jp",k:3,story:"夜の駅前サイファーから始まったバトルで優勝。"}],
+ [{n:"学生ブレイキンバトル",s:"学生バトル",need:60,str:130,r:"jp",k:3,maxAge:22,story:"学生の頂点に。部活の仲間と喜びあった。"}],
+ [{n:"地区のオープンバトル",s:"地区オープン",need:120,str:165,r:"jp",k:3,story:"地区のオープンバトルで優勝。ほかの県のダンサーにも名前が知られはじめた。"}],
+ [{n:"全国オープンバトル",s:"全国オープン",need:200,str:300,r:"jp",story:"全国から集まったダンサーの頂点に。"}],
+ [{n:"DANCE ALIVE 予選",s:"ALIVE予選",need:225,str:330,r:"jp",d:1,story:"予選を突破。両国の大舞台へ。"},
+  {n:"DANCE ALIVE FINAL",s:"ALIVE FINAL",need:225,str:450,r:"jp",d:1,story:"日本最大級のバトルで優勝。会場の全員が名前を叫んだ。"}],
+ [{n:"R16 KOREA",s:"R16",need:450,str:780,r:"asia",story:"韓国の大舞台で優勝。アジア中に名前が届いた。"}],
+ [{n:"Outbreak Europe（スロバキア）",s:"Outbreak",need:550,str:950,r:"world",story:"ヨーロッパ最大級のジャムで優勝。"}],
+ [{n:"Freestyle Session（アメリカ）",s:"Freestyle Session",need:600,str:1050,r:"world",story:"歴史あるアメリカの大会で優勝。"}],
+ [{n:"Silverback Open（アメリカ）",s:"Silverback",need:675,str:1200,r:"world",story:"アメリカの大型オープンバトルを制した。"}]];
+const ALIVE=5;
+// クルーに入ると、前期にクルーバトルにも出る（半々）。クルーの力＝自分の能力×クルーの層の厚さ
+const CREWB=[
+ [{n:"地元のクルーバトル",s:"地元クルーバトル",need:0,str:80,r:"jp",k:3,crew:1,story:"クルーで地元のバトルを制した。"}],
+ [{n:"全国クルーバトル",s:"全国クルーバトル",need:150,str:260,r:"jp",crew:1,story:"全国のクルーの頂点に立った。"}],
+ [{n:"BATTLE OF THE YEAR JAPAN",s:"BOTY JAPAN",need:300,str:480,r:"jp",crew:1,story:"日本代表のクルーとして世界大会へ。"},
+  {n:"BATTLE OF THE YEAR WORLD FINAL",s:"BOTY WORLD",need:300,str:1100,r:"world",crew:1,story:"クルーで世界一に。全員で抱き合った。"}]];
+// 中期：競技ブレイキン。バトル力が全日本の出場ラインに届いてから出られる。優勝すると翌年から次のレベルへ
+const WD=[
+ {n:"全日本ブレイキン選手権",s:"全日本",need:225,str:420,r:"jp",d:1,story:"全日本の頂点に。日本代表として海外の大会へ。"},
+ {n:"WDSF アジアブレイキン選手権",s:"アジア",need:525,str:900,r:"asia",d:1,story:"アジアの強豪を倒した。言葉が通じなくても、ブレイキンで通じ合えた。"},
+ {n:"WDSF 世界ブレイキン選手権",s:"世界選手権",need:825,str:1725,r:"world",d:1,story:"世界選手権で金メダル。国旗を背負って表彰台に立った。"}];
+// 後期：Red Bull BC One。スタート地点から同じ年のうちに World Final まで勝ち上がる
+const BC=[
+ {n:"Red Bull BC One Cypher 地方予選",s:"地方予選",need:120,str:240,r:"jp",d:1,k:3,story:"地方予選を突破。日本予選の切符を手にした。"},
+ {n:"Red Bull BC One Cypher Japan",s:"日本予選",need:300,str:570,r:"jp",d:1,story:"日本予選で優勝。Last Chance Cypherへ。"},
+ {n:"Red Bull BC One Last Chance Cypher",s:"LCC",need:900,str:1800,r:"world",d:1,story:"世界中から集まった挑戦者を倒し、最後の1枠をつかんだ。"},
+ {n:"Red Bull BC One World Final",s:"World Final",need:900,str:2700,r:"world",d:1,story:"世界の頂点で、最後のフリーズが決まった。会場が揺れた。"}];
+const SEASON=["前期","中期","後期"];
+// ジャッジの好み：7つの能力をどれだけ重く見るか（順番は STATS と同じ）
+const STY={"パワー重視":[.5,.5,3,2,1,.5,.5],"基礎重視":[2,3,.5,.5,2,1,.5],"音楽性重視":[2,1,.5,.5,.5,3,1],"オリジナリティ重視":[.7,.7,.7,1.5,.7,1.5,3],"バランス型":[1,1,1,1,1,1,1]};
+// 名前は実在のダンサーから着想を得た架空の名前（つづりを変えている）
+const RIVALS={
+ boy:{jp:["SHIGE-KICKS","ISSAY","TAISKE","HIRO-TEN","NORRY","KAKKU","RYUSEI","KAITO","TAIGA","HAYATO","GAKU","YAMATO","SHUN","REN","SOTA","TOMA","RIKU","KENSHIN","ASAHI","HARUKI","DAIGO","TSUBASA","KOTARO","YUSEI","GENTA","NAOKI","SHO-TIME","JUMPEI","KAZMA","RAIDEN"],
+  asia:[["HONG-TEN","韓国"],["WINGZ","韓国"],["PHYSIX","韓国"],["KILLA-K","韓国"],["JINWOO","韓国"],["MINJAE","韓国"],["AMIRR","カザフスタン"],["DAULET","カザフスタン"],["LITHE","中国"],["HAO","中国"],["WEI","中国"],["KEVIN","台湾"],["CHEN","台湾"],["RIZAL","フィリピン"],["NAT","タイ"],["ARJUN","インド"],["BAYAR","モンゴル"],["DUY","ベトナム"]],
+  world:[["VICTORR","アメリカ"],["PHIL WIZZ","カナダ"],["MENNOH","オランダ"],["LILLOU","フランス"],["DANNY DANN","フランス"],["KID KARIM","イギリス"],["NEGUINHO","ブラジル"],["LAGAE","フランス"],["JEFFREO","アメリカ"],["SUNNEE","イギリス"],["THESYS","アメリカ"],["GRAVITEE","アメリカ"],["ROXRIGHT","アメリカ"],["CICCO","イタリア"],["ALKOLILL","ロシア"],["BUMBLE-B","ロシア"],["LIL GEE","ベネズエラ"],["JUNIOR-J","フランス"],["PELEZINIO","ブラジル"],["MARCO","イタリア"],["THIAGO","ポルトガル"],["OLEK","ポーランド"],["SAMI","モロッコ"],["MATEO","チリ"],["DIEGO","スペイン"],["ODIN","ノルウェー"],["KOFI","ガーナ"],["LUCA","スイス"]]},
+ girl:{jp:["AMMI","AYUMIE","AYANNE","RICO","NARUMII","HANA","SORA","YUNA","MIO","AOI","KOKONA","NAGISA","SAKI","HINATA","MEI","AKARI","NANAMI","RUKA","CHIHIRO","MOMOKA","YUZUHA","KAEDE","SUZU","HIKARI","RENA","MANAMI","SENA","KIRARA","TOMO-Z","RIN"],
+  asia:[["SIX71","中国"],["XIAO","中国"],["LIN","中国"],["YELLZ","韓国"],["FRESHBELLE","韓国"],["YEJI","韓国"],["SEOYEON","韓国"],["IRIS","台湾"],["PEI","台湾"],["JOY","フィリピン"],["MAY","タイ"],["PRIYA","インド"],["AIZHAN","カザフスタン"],["LINH","ベトナム"],["SARNAI","モンゴル"],["DEWI","インドネシア"]],
+  world:[["NIKKA","リトアニア"],["INDIAH","オランダ"],["LOGISTIX","アメリカ"],["SUNNI-B","アメリカ"],["SYSSI","フランス"],["JILLOU","ドイツ"],["MADMAXX","ベルギー"],["VANESA","ポルトガル"],["KASTETT","ウクライナ"],["TERRAH","オランダ"],["CHLOE","フランス"],["ANYA","ウクライナ"],["SOFIA","スペイン"],["LUANA","ブラジル"],["NOOR","オランダ"],["EMMA","カナダ"],["ZOE","オーストラリア"],["MARTINA","イタリア"],["FREYA","デンマーク"],["AMARA","ナイジェリア"],["VALENTINA","アルゼンチン"],["ELIF","トルコ"],["SAMIRA","エジプト"],["JADE","ニュージーランド"]]}};
+const JUDGES={jp:[["B-Boy KATZ-1","パワー重視"],["B-Boy KAZUHIRO","基礎重視"],["B-Boy TAKU","音楽性重視"],["B-Girl AYUMIE","オリジナリティ重視"],["B-Boy NOBU","バランス型"],["B-Boy KOJI","パワー重視"],["B-Boy GENKI","基礎重視"],["B-Girl EMI","音楽性重視"],["B-Boy SHUJI","オリジナリティ重視"],["B-Boy DAICHI","バランス型"],["B-Boy SHUNSUKE","基礎重視"],["B-Boy MASA-ONE","パワー重視"],["B-Girl YUKARI","音楽性重視"],["B-Boy TETSU","オリジナリティ重視"],["B-Boy ICHIRO","バランス型"],["B-Girl NAO","基礎重視"],["B-Boy RYO-Z","音楽性重視"],["B-Boy SEIJI","パワー重視"]],
+ world:[["B-Boy STORMM","基礎重視"],["B-Boy CRAZY LEGGS","オリジナリティ重視"],["B-Boy KEN SWIFFT","音楽性重視"],["B-Boy POE-1","基礎重視"],["B-Boy MOUNIRR","パワー重視"],["B-Boy RONNIE-R","パワー重視"],["B-Boy LILLOU","オリジナリティ重視"],["B-Girl ASIAH ONE","音楽性重視"],["B-Boy HONG-TEN","バランス型"],["B-Boy KATZ-1","パワー重視"],["B-Girl AMMI","バランス型"],["B-Boy NEGUINHO","オリジナリティ重視"],["B-Boy CICCO","パワー重視"],["B-Boy ROXRIGHT","基礎重視"],["B-Boy THESYS","基礎重視"],["B-Girl SUNNI-B","音楽性重視"],["B-Boy JUNIOR-J","オリジナリティ重視"],["B-Boy LIL GEE","パワー重視"],["B-Girl INDIAH","バランス型"],["B-Boy KMELL","音楽性重視"],["B-Boy BENJI","バランス型"],["B-Girl ROXIE","オリジナリティ重視"]]};
+// クルー名も実在のクルーから着想を得た架空の名前
+const CREWS={jp:["FOUND NATIONZ","BODY KARNIVAL","MORTAL COMBATZ","FLOOR WARRIORZ","ICHIGEKKI","KAMIKAZE ROCKERZ","TOKYO GROOVERS","OSAKA SPINZ","NAGOYA FLAVA","FUKUOKA FLOOR KINGS","SAPPORO SNOW ROCKERS","KOBE CYPHER ARMY","SENDAI B-SQUAD","HIROSHIMA HEAT"],
+ world:[["JINJOO CREW","韓国"],["MORNING OF OWLZ","韓国"],["GAMBLAZ","韓国"],["FUSION MCZ","韓国"],["LAST FOR ONEZ","韓国"],["VAGABONDZ","フランス"],["POCKEMANS","フランス"],["WANTED POSSEE","フランス"],["FLYIN STEPZ","ドイツ"],["THE RUGGEDZ","オランダ"],["ROCK STEDDY CREW","アメリカ"],["SKILL METHODS","アメリカ"],["TOP9INE","ロシア"],["PREDATORZZ","ロシア"],["BATTLE BORN","アメリカ"],["SAMBA ROCKERZ","ブラジル"]]};
+const MYCREW=["STREET HAZE","ROCK ON TOKYO","BOUNCE UNIT","FLOOR SIGNAL","NEO KINGDOM","LOW GRAVITY","MIDNIGHT CIRCLE","SPIN CITY","CARDBOARD KINGS","SOUL DRIVE"];
+const DTEAM=["TOKYO BREAKERZ","OSAKA FLOOR FORCE","YOKOHAMA SPIN CLUB","NAGOYA ROCK SQUAD"];
+// モチーフにした選手・クルーの実績にあわせた強さ（5が最強。書いていない架空の名前は2）
+const STAR={"SHIGE-KICKS":5,"ISSAY":5,"TAISKE":4,"HIRO-TEN":4,"NORRY":3,"KAKKU":3,
+ "HONG-TEN":5,"WINGZ":5,"PHYSIX":4,"KILLA-K":4,"AMIRR":4,"LITHE":3,
+ "VICTORR":5,"PHIL WIZZ":5,"MENNOH":5,"LILLOU":5,"DANNY DANN":4,"KID KARIM":4,"NEGUINHO":4,"LAGAE":4,"JEFFREO":4,"SUNNEE":4,"THESYS":4,"ROXRIGHT":4,"BUMBLE-B":4,"LIL GEE":4,"GRAVITEE":3,"CICCO":3,"ALKOLILL":3,"JUNIOR-J":3,"PELEZINIO":3,
+ "AMMI":5,"AYUMIE":4,"AYANNE":4,"RICO":3,"NARUMII":3,"SIX71":5,"YELLZ":3,"FRESHBELLE":3,
+ "NIKKA":5,"INDIAH":4,"LOGISTIX":4,"SUNNI-B":4,"SYSSI":4,"JILLOU":4,"VANESA":4,"KASTETT":4,"MADMAXX":3,"TERRAH":3,
+ "JINJOO CREW":5,"MORNING OF OWLZ":5,"VAGABONDZ":5,"POCKEMANS":5,"GAMBLAZ":4,"FUSION MCZ":4,"LAST FOR ONEZ":4,"WANTED POSSEE":4,"FLYIN STEPZ":4,"THE RUGGEDZ":4,"ROCK STEDDY CREW":4,"SKILL METHODS":4,"TOP9INE":4,"PREDATORZZ":4,
+ "FOUND NATIONZ":4,"BODY KARNIVAL":4,"MORTAL COMBATZ":4,"FLOOR WARRIORZ":4,"ICHIGEKKI":3};
+const star=n=>STAR[n]||2,starM=x=>.82+.09*x;
+// 相手を1人（1クルー）選ぶ。used に入っている相手は同じ大会で二度と当たらない。
+// 序盤は格下と当たりやすく、決勝に近いほど強い相手（モチーフの実績が上の選手）と当たりやすい
+function rival(r,crew,used,depth=.5){
+  let pool;// [表示名, 元の名前]
+  if(crew)pool=r==="jp"?CREWS.jp.map(n=>[n,n]):CREWS.world.map(([n,c])=>[`${n}（${c}）`,n]);
+  else{const R=RIVALS[g],pre=g==="girl"?"B-Girl ":"B-Boy ";
+    pool=r==="jp"?R.jp.map(n=>[pre+n,n]):(r==="asia"?R.asia.concat(R.world.slice(0,4)):R.world.concat(R.asia.slice(0,4))).map(([n,c])=>[`${pre}${n}（${c}）`,n])}
+  // 強さはプールの平均で割って、全体の難しさは変えない
+  const avg=pool.reduce((a,[,n])=>a+starM(star(n)),0)/pool.length;
+  let left=pool.filter(([d])=>!used||!used.has(d));if(!left.length)left=pool;
+  const w=left.map(([,n])=>Math.exp((star(n)-3)*(depth*2-1)*.8)),sum=w.reduce((a,b)=>a+b,0);let x=Math.random()*sum,c=left[0];
+  for(let k=0;k<left.length;k++){x-=w[k];if(x<=0){c=left[k];break}}
+  if(used)used.add(c[0]);return {name:c[0],m:starM(star(c[1]))/avg}}
+const wavg=(v,w)=>v.reduce((a,x,k)=>a+x*w[k],0)/w.reduce((a,b)=>a+b,0);
+// 1試合：相手の能力を作り、3人のジャッジがそれぞれの好みで比べて投票する
+// 各ジャッジが自分に上げる確率は、差に応じて10%〜90%（確実な勝ち負けはない）
+function match(ev,f,bon,panel,used,depth){
+  const rvp=rival(ev.r,ev.crew,used,depth);
+  const R=ev.str*f*rnd(.92,1.08)*rvp.m;
+  const raw=STATS.map(()=>rnd(.6,1.4)),sum=raw.reduce((a,b)=>a+b,0),rv=raw.map(x=>x/sum*R);
+  const my=STATS.map(([k])=>st.v[k]);
+  const j=panel.map(([n,sy])=>{const m=wavg(my,STY[sy])*bon*(ev.crew&&st.crew?st.crew.q:1),r=wavg(rv,STY[sy]),d=(m-r)/r;
+    const p=Math.max(.1,Math.min(.9,1/(1+Math.exp(-8*d))));return {n,sy,w:Math.random()<p?1:0,p}});
+  const win=j.filter(x=>x.w).length>=2;
+    const maj=j.filter(x=>x.w===(win?1:0)),mn=j.filter(x=>x.w!==(win?1:0));
+  // 割れたときの発表順：多い側→少ない側→多い側、または少ない側→多い側→多い側（最後の1票だけ連続してよい）
+  return {j:mn.length===1?(Math.random()<.5?[maj[0],mn[0],maj[1]]:[mn[0],maj[0],maj[1]]):j,win,rv:rvp.name};
+}
+const LINES={top:"入りのトップロックで空気をつかめるようになった。",foot:"6歩からの展開が速くなった。",power:"回転が一周ぶん伸びた。",freeze:"ビートの終わりにぴたりと止まれた。",acc:"技の着地がぶれなくなった。",music:"ブレイクの頭をはずさなくなった。",orig:"誰にも似ていないコンボが生まれた。"};
+const INJ=[["手首の捻挫","wrist"],["肩の痛み","shoulder"],["腰痛","back"],["膝の痛み","knee"],["首の痛み","neck"],["足首の捻挫","ankle"]];
+const BIG=["前十字靭帯断裂","肩の脱臼をくり返す重い損傷","腰椎の椎間板ヘルニアの悪化","首の大けが"];
+const AWAKE=["音が止まって見えた。体が勝手に動く。","サイファーの中心で、自分のスタイルが完成した。","憧れの先輩とのセッションで、何かがはじけた。","ビデオを見返して、自分の弱点が全部わかった。"];
+const MOVES=[
+ ["N","インディアンステップ","トップロック"],["N","クロスステップ","トップロック"],["N","サルサステップ","トップロック"],["R","ブルックリンロック","トップロック"],
+ ["N","6歩（シックスステップ）","フットワーク"],["N","3歩","フットワーク"],["N","CC","フットワーク"],["R","スワイプ系フットワーク","フットワーク"],["SR","スレッド","フットワーク"],
+ ["N","ベイビーフリーズ","フリーズ"],["N","チェアーフリーズ","フリーズ"],["N","ヘッドストップ","フリーズ"],["R","エアベイビー","フリーズ"],["SR","エアチェアー","フリーズ"],["SR","ホローバック","フリーズ"],
+ ["N","バックスピン","パワームーブ"],["R","ウインドミル","パワームーブ"],["R","スワイプス","パワームーブ"],["R","ハロー","パワームーブ"],["SR","トーマス（フレア）","パワームーブ"],["SR","ヘッドスピン","パワームーブ"],["SR","2000","パワームーブ"],["SR","ジャックハンマー","パワームーブ"],["SSR","1990（ナインティ）","パワームーブ"],["SSR","エアフレア","パワームーブ"],["SSR","エルボーエアー","パワームーブ"],
+ ["R","コインドロップ","ゴーダウン"],["R","キップアップ","ゴーダウン"],["SSR","オリジナルのシグネチャームーブ","スタイル"],
+ ["N","ボックスステップ","トップロック"],["N","ツイストステップ","トップロック"],["R","チャーリーロック","トップロック"],["R","キックステップ","トップロック"],
+ ["N","2歩","フットワーク"],["R","キックアウト","フットワーク"],["R","コーヒーグラインダー","フットワーク"],["SR","プレッツェル","フットワーク"],
+ ["N","ショルダーフリーズ","フリーズ"],["R","ジョーダン","フリーズ"],["SR","ワンハンドフリーズ","フリーズ"],["SSR","エアチェアー・ワンハンド","フリーズ"],
+ ["R","タートル","パワームーブ"],["R","クリケット","パワームーブ"],["R","ベビーミル","パワームーブ"],["SR","トラックス","パワームーブ"],["SR","ドリル","パワームーブ"],["SSR","エアトラックス","パワームーブ"],["SSR","フレア→エアフレアのコンボ","パワームーブ"],
+ ["R","スーサイド","ゴーダウン"],["R","スピンダウン","ゴーダウン"],
+ ["R","バーン（相手をおちょくる）","スタイル"],["SR","クルールーティン","スタイル"],["SR","ブロウアップ（大技の連続）","スタイル"]];
+const CATS=["トップロック","フットワーク","パワームーブ","フリーズ","ゴーダウン","スタイル"];
+const D=[0,1,2,3,4,5,6,8,9];
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let battleMe="",tourSkip=false,st,owned={},fresh=new Set(),busy=false,ac,g="boy",skipAll=false;
+const stName=s=>s.d?`${s.n}（${g==="girl"?"B-Girl":"B-Boy"}部門）`:s.n;
+const load=()=>{try{owned=JSON.parse(localStorage.getItem("bkf-col")||"{}");g=localStorage.getItem("bkf-g")==="girl"?"girl":"boy";skipAll=localStorage.getItem("bkf-skip")==="1"}catch(e){owned={}}};
+const save=()=>{try{localStorage.setItem("bkf-col",JSON.stringify(owned))}catch(e){}};
+// 体力の個人差：最大値、落ちはじめる年齢、落ちる速さ
+const newGame=()=>{const S=Math.round(rnd(80,120));st={v:Object.fromEntries(STATS.map(s=>[s[0],0])),t:-1,ph:2,opWins:0,opBest:-1,plan:["","",""],yr:["","",""],crew:null,dl:"",sp:0,slump:0,buzz:0,once:{},wd:0,wdBest:-1,bcBest:-1,bcBestR:"",seedJP:0,seedWF:0,nextJP:0,nextWF:0,titles:[],spins:0,losses:0,log:[],injN:0,awN:0,newM:0,age:14.67,S,Smax:S,A:rnd(19,22),rate:rnd(7,10),inj:0,injName:"",aw:0,over:""}};
+const power=()=>Object.values(st.v).reduce((a,b)=>a+b,0);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ageText=()=>`${Math.floor(st.age)}歳・${SEASON[st.ph]}`;
+
+$("reels").innerHTML=STATS.map(([k,n])=>`<div class="reel" id="r-${k}"><small>${n}</small><div class="win"><span>7</span></div><div class="val">+<b id="v-${k}">0</b></div></div>`).join("")
+ +`<div class="reel sta"><small>優勝</small><span class="disp" id="winsN">0</span><span class="unit">回</span></div>`;
+
+function beep(f,d=.08,t="square",gn=.05){
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const o=ac.createOscillator(),v=ac.createGain();o.type=t;o.frequency.value=f;v.gain.value=gn;
+  o.connect(v).connect(ac.destination);o.start();v.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.stop(ac.currentTime+d)}catch(e){}
+}
+const kick=()=>beep(90,.15,"sine",.25);
+const fanfare=()=>[0,4,7,12].forEach((n,k)=>setTimeout(()=>beep(523*2**(n/12),.25,"triangle",.07),k*120));
+const sad=()=>[7,3,0].forEach((n,k)=>setTimeout(()=>beep(392*2**(n/12),.3,"sawtooth",.04),k*160));
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2000)}
+function say(b,p,judge){
+  $("msg").innerHTML=`<b>${esc(b)}</b><p>${esc(p)}</p>`+(judge?`<div class="judge">${judge.map(j=>`<span class="${j.w?"w":""}">${esc(j.n)}：${j.w?"自分":"相手"}</span>`).join("")}</div>`:"");
+}
+
+function render(){
+  const p=power();
+  $("power").textContent=p;
+  $("age").textContent=Math.floor(st.age);
+  const nx=nextEvent();
+  $("evName").textContent=nx.ev?stName(nx.ev):`${SEASON[nx.ph]}：${nx.label}`;
+  document.querySelectorAll(".gsel button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===g));
+  const wdNow=Math.min(st.wd,2),bs=bcStart(),nph=(st.ph+1)%3;
+  // 今年の予定：前期・中期・後期と、終わった期の結果
+  const plan=["ランダムで決まる",wdOpen()?WD[wdNow].s:"まだ出られない",`BC One ${BC[bs].s}から`];
+  const yrDone=k=>st.t>=0&&k<=st.ph;
+  $("schedHead").textContent=st.t<0?"今年の予定":nph===0?`${Math.floor(st.age)}歳の結果（次は${Math.floor(st.age)+1}歳の前期）`:`${Math.floor(st.age)}歳の予定と結果`;
+  $("sched").innerHTML=SEASON.map((s,k)=>`<div class="${yrDone(k)?"past":k===nph?"next":""}"><small>${s}${["・バトル","・競技","・BC One"][k]}</small><b>${esc(yrDone(k)?st.plan[k]||"—":plan[k])}</b><span>${yrDone(k)?esc(st.yr[k]||"出場なし"):k===nph?"次はここ":""}</span></div>`).join("");
+  $("road").innerHTML=`<div class="row${wdOpen()?"":" locked"}"><b>競技</b>${WD.map((e,i)=>`<div class="${i<st.wd?"done":i===wdNow&&wdOpen()?"now":""}"><i></i><span>${e.s}</span></div>`).join("")}</div>
+   <div class="row"><b>BC One</b>${BC.map((e,i)=>`<div class="${i<bs?"skip":i===bs?"now":""}"><i></i><span>${e.s}</span></div>`).join("")}</div>
+   <p class="seed">${wdOpen()?"":`競技の大会は、バトル力${WD[0].need}で出られる。 `}${["BC One は地方予選から","シード：BC One は日本予選から","シード：BC One は World Final から"][bs===3?2:bs===1?1:0]}</p>`;
+  if(nx.ev&&!st.over){
+    $("goalLabel").textContent=SEASON[nx.ph]+"："+nx.ev.s;
+    const left=nx.ev.need-p;$("goal").textContent=left>0?`あと${left}`:"出場OK";
+    $("goalBar").style.width=Math.max(0,Math.min(100,p/nx.ev.need*100))+"%"}
+  else if(!st.over){$("goalLabel").textContent=`${SEASON[nx.ph]}の大会`;$("goal").textContent=nx.ph===0?"抽選":"未解禁";$("goalBar").style.width="0%"}
+  else{$("goalLabel").textContent=st.over==="champ"?"到達":"キャリア終了";$("goal").textContent=st.over==="champ"?"世界一":"引退";$("goalBar").style.width=st.over==="champ"?"100%":"0%"}
+  $("lossCount").textContent=st.losses;
+  $("winsN").textContent=st.log.filter(l=>l[2]==="win").length;
+  $("status").innerHTML=(st.crew?`<span class="tag">クルー：${esc(st.crew.name)}</span>`:"")+(st.dl?`<span class="tag">Dリーガー：${esc(st.dl)}</span>`:"")+(st.sp?`<span class="tag">スポンサーつき</span>`:"")+(st.slump?`<span class="inj">スランプ（あと${st.slump}期）</span>`:"")+(st.inj?`<span class="inj">けが：${esc(st.injName)}（あと${st.inj}期）</span>`:"")+(st.aw?`<span class="aw">覚醒中（あと${st.aw}期）</span>`:"");
+  for(const[k]of STATS)$("v-"+k).textContent=st.v[k];
+  $("colCount").textContent=Object.keys(owned).length;$("colTotal").textContent=MOVES.length;
+  $("grid").innerHTML=CATS.map(c=>`<div class="cat">${c}</div><div class="grid">`+MOVES.map((m,i)=>[m,i]).filter(([m])=>m[2]===c).map(([[r,n],i])=>owned[i]?`<div class="card ${r}"><em>${r}</em><b>${n}</b>${fresh.has(i)?'<span class="new">NEW</span>':""}</div>`:`<div class="card lock"><em style="opacity:.4">${r}</em><b>？？？</b></div>`).join("")+`</div>`).join("");
+  $("go").textContent=st.over?"新しいキャリア":"サークルへ";
+  $("skipAll").setAttribute("aria-pressed",skipAll);
+}
+// 7は1本あたり12%（覚醒中は30%）。それ以外は7を除く0〜9から
+function roll(){return Math.random()<(st.aw?.3:.12)?7:pick(D)}
+function drawMove(sevens){
+  const r=Math.random(),boost=sevens*.04+(st.aw?.08:0);
+  const tier=r<.015+boost/2?"SSR":r<.08+boost?"SR":r<.33+boost?"R":"N";
+  return pick(MOVES.map((m,i)=>[m,i]).filter(([m])=>m[0]===tier))[1];
+}
+// BC One のスタート地点：World Final シード（その年の世界選手権優勝、または前年 World Final 準優勝以上）、
+// 日本予選シード（その年の DANCE ALIVE FINAL 優勝、全日本以上の大会でベスト4以上、または前年の日本予選ベスト4以上）、それ以外は地方予選から
+function bcStart(){return st.seedWF||st.nextWF?3:st.seedJP||st.nextJP?1:0}
+// 次の大会：いまが前半なら次は後半の BC One、後半なら次は前半の競技大会
+// 競技の大会に出られるか：バトル力が全日本の出場ラインに届いている（一度届けばその後も出られる）
+const wdOpen=()=>power()>=WD[0].need;
+// 前期の大会選び：出られる大会の中からランダム（バズった直後は上のほうから）
+function pickOpen(){
+  const p=power(),useCrew=st.crew&&Math.random()<.5,list=useCrew?CREWB:OPEN;
+  let ok=list.map((evs,i)=>[evs,i]).filter(([evs])=>p>=evs[0].need&&!(evs[0].maxAge&&st.age>evs[0].maxAge));
+  if(st.buzz){ok=ok.slice(-2);st.buzz=0}
+  // 自分の力に近い大会ほど選ばれやすい
+  const w=ok.map(([evs])=>1/(1+3*Math.abs(Math.log(evs.at(-1).str/(.8*p+40))))),sum=w.reduce((a,b)=>a+b,0);let r=Math.random()*sum;
+  for(let k=0;k<ok.length;k++){r-=w[k];if(r<=0)return {evs:ok[k][0],i:ok[k][1],crew:useCrew}}
+  return {evs:ok[0][0],i:ok[0][1],crew:useCrew};
+}
+// 次の大会：前期→中期→後期の順にめぐる
+function nextEvent(){const nph=(st.ph+1)%3;
+  if(nph===0)return {ev:null,ph:0,label:"ランダムで決まる"};
+  if(nph===1)return wdOpen()?{ev:WD[Math.min(st.wd,2)],ph:1}:{ev:null,ph:1,label:"まだ出られない"};
+  return {ev:BC[bcStart()],ph:2}}
+function bestText(){
+  const t=[];if(st.bcBest>=0)t.push(`BC One ${BC[st.bcBest].s} ${st.bcBestR}`);if(st.wdBest>=0)t.push(`${WD[st.wdBest].s} 優勝`);if(st.opBest>=0)t.push(`${OPEN[st.opBest].at(-1).s} 優勝`);if(st.crewBest)t.push(`${st.crewBest} 優勝（クルー）`);
+  return t.length?"最高成績："+t.join("、"):"大会での優勝はなかった"}
+// 1大会（トーナメント）を戦う。勝敗を決めた試合をジャッジ発表で見せる
+async function tournament(ev,bon){
+  const NAMES=ev.k===3?["準々決勝","準決勝","決勝"]:["ベスト16をかけた試合","準々決勝","準決勝","決勝"];
+  const OUT=ev.k===3?["ベスト8","ベスト4","準優勝"]:["ベスト16","ベスト8","ベスト4","準優勝"];
+  const F=ev.k===3?[.9,1,1.1]:[.8,.9,1,1.1];
+  const done=[];let last;
+  battleMe=ev.crew&&st.crew?`あなたのクルー（${st.crew.name}）`:"";tourSkip=false;
+  // 審査員は大会を通して同じ3人。対戦相手は同じ大会で重ならない
+  const panel=JUDGES[ev.r==="jp"?"jp":"world"].slice().sort(()=>Math.random()-.5).slice(0,3),used=new Set();
+  // 1回戦から順に、1試合ずつジャッジ発表（負けた試合で終わり）
+  for(let k=0;k<F.length;k++){
+    last=match(ev,F[k],bon,panel,used,F.length>1?k/(F.length-1):1);last.name=NAMES[k];
+    if(!tourSkip)await showBattle(stName(ev),last.name,last.rv,last.j,last.win,done.slice(),last.win&&k<F.length-1?NAMES[k+1]:"");
+    done.push(last);if(!last.win)break}
+  const sc=`${last.j.filter(x=>x.w).length}-${last.j.filter(x=>!x.w).length}`;
+  // reached: 勝ち抜いた試合数（4試合制なら 2以上でベスト4以上、3以上で準優勝以上）
+  const reached=(ev.k===3?1:0)+done.length-(last.win?0:1);
+  return {win:last.win,round:last.win?"優勝":OUT[done.length-1],fight:last.name,rv:last.rv,sc,j:last.j,reached};
+}
+
+// そのほかのイベント。起きたら st を変えて、表示用の内容を返す
+function lifeEvent(){
+  const a=st.age,p=power(),t=st.titles.length,add=(k,n)=>st.v[k]+=n;
+  const E=[
+   {ok:!st.crew&&a>=14,pr:.035,f:()=>{const name=pick(MYCREW),q=rnd(.95,1.2);st.crew={name,q};st.log.push([a,`クルー「${name}」に加入`,"ev"]);
+     return {kind:"クルー加入",good:1,title:`クルー「${name}」に入った`,text:"サイファーで声をかけられ、クルーの一員になった。",fx:["前期にクルーバトルにも出るようになる（地元 → 全国 → BATTLE OF THE YEAR）",`クルーの層の厚さ：${q>=1.1?"厚い":"ふつう"}`]}}},
+   {ok:!st.dl&&a>=18&&(t>=2||p>=500),pr:.05,f:()=>{const tm=pick(DTEAM);st.dl=tm;st.log.push([a,`D.LEAGUE「${tm}」に加入`,"ev"]);
+     return {kind:"Dリーガー",good:1,title:`Dリーガーになった`,text:`プロダンスリーグ D.LEAGUE のチーム「${tm}」（架空のチーム）からスカウトされた。`,fx:["プロの環境で練習でき、成長しやすくなる","試合が多く、体への負担が増える"]}}},
+   {ok:!st.sp&&t>=3,pr:.04,f:()=>{st.sp=1;st.log.push([a,"スポンサー契約","ev"]);
+     return {kind:"スポンサー",good:1,title:"スポンサーがついた",text:"ウェアとシューズのブランドとスポンサー契約。体のケアにお金をかけられるようになった。",fx:["体のケアができ、衰えがゆるやかになる"]}}},
+   {ok:!st.once.mentor&&a<20,pr:.02,f:()=>{st.once.mentor=1;add("top",15);add("foot",15);add("music",10);st.log.push([a,"師匠との出会い","ev"]);
+     return {kind:"出会い",good:1,title:"師匠に出会った",text:"伝説のB-Boyに基礎をたたき直してもらった。",fx:["トップロック +15","フットワーク +15","ミュージカリティ +10"]}}},
+   {ok:!st.once.teach&&a>=16,pr:.025,f:()=>{st.once.teach=1;add("acc",12);add("music",8);st.log.push([a,"レッスンを持つ","ev"]);
+     return {kind:"指導",good:1,title:"キッズクラスを持った",text:"子どもたちに教えるうちに、自分の基礎を見直せた。",fx:["正確性 +12","ミュージカリティ +8"]}}},
+   {ok:a>=16,pr:.015,f:()=>{add("orig",20);add("music",10);st.S-=3;st.log.push([a,"海外修行","ev"]);
+     return {kind:"海外修行",good:1,title:"海外修行に出た",text:"ヨーロッパのジャムを回り、いろんなスタイルに触れた。",fx:["オリジナリティ +20","ミュージカリティ +10","移動の疲れが少し残った"]}}},
+   {ok:a>=14&&!st.buzz,pr:.02,f:()=>{st.buzz=1;st.log.push([a,"SNSでバズる","ev"]);
+     return {kind:"SNS",good:1,title:"SNSでバズった",text:"練習動画が一晩で100万回再生。大きな大会から招待が届いた。",fx:["次の前期は、出られる大会の中で上のほうの大会に出る"]}}},
+   {ok:!st.slump&&a>=15,pr:.015,f:()=>{st.slump=3;st.log.push([a,"スランプ","ev"]);
+     return {kind:"スランプ",good:0,title:"スランプにおちいった",text:"何を踊っても、しっくりこない。",fx:["約1年、成長がにぶる"]}}}];
+  for(const e of E.sort(()=>Math.random()-.5))if(e.ok&&Math.random()<e.pr)return e.f();
+  return null;
+}
+// イベントの知らせ：種類・内容・効果をはっきり見せる
+function showEvent(tone,kind,title,text,fx){
+  return new Promise(done=>{
+    $("eKind").textContent=kind;$("eBox").className="ebox "+tone;$("eTitle").textContent=title;$("eText").textContent=text;
+    $("eFx").innerHTML=fx.map(x=>`<li>${esc(x)}</li>`).join("");$("eWhen").textContent=ageText();
+    $("evm").hidden=false;$("eOk").focus({preventScroll:true});
+    $("eOk").onclick=()=>{$("evm").hidden=true;done()};
+  });
+}
+
+// 3人のジャッジが1人ずつ、勝ったと思う側を指す
+function showBattle(ev,fight,rv,j,win,prev,nextName){
+  // 「発表をスキップ」がオンなら画面を出さずに進む
+  if(skipAll)return Promise.resolve();
+  return new Promise(done=>{
+    const me=battleMe||(g==="girl"?"あなた（B-Girl）":"あなた（B-Boy）");
+    $("bEv").textContent=ev;$("bFight").textContent=fight;$("bMe").textContent=me;$("bRv").textContent=rv;
+    $("bScore").textContent="0 - 0";$("bVerdict").textContent="";$("bVerdict").className="";$("bOk").hidden=true;$("bSkip").hidden=false;$("bTour").hidden=false;
+    $("bOk").textContent=nextName?`次の試合へ（${nextName}）`:"結果を見る";
+    $("bPrev").innerHTML=prev.map(r=>`<span>${esc(r.name)} ○ ${r.j.filter(x=>x.w).length}-${r.j.filter(x=>!x.w).length}</span>`).join("");
+    $("bJudges").innerHTML=j.map((x,k)=>`<li id="bj${k}"><span class="jn">${esc(x.n)}<small>${esc(x.sy)}</small></span><span class="jv">？</span></li>`).join("");
+    $("battle").hidden=false;
+    let a=0,b=0,k=0,roll,tm,ended=false;
+    const drum=()=>{let t=0;roll=setInterval(()=>beep(140+(t++%2)*30,.05,"triangle",.06),70)};
+    const reveal=quiet=>{const x=j[k],li=$("bj"+k);li.classList.remove("think");li.classList.add(x.w?"me":"rv");
+      li.querySelector(".jv").textContent=x.w?"◀ あなた":"相手 ▶";x.w?a++:b++;$("bScore").textContent=`${a} - ${b}`;
+      if(!quiet)beep(x.w?880:300,.18,x.w?"triangle":"sawtooth",.08);k++};
+    const finish=()=>{if(ended)return;ended=true;$("bSkip").hidden=true;
+      $("bVerdict").textContent=win?"WIN":"LOSE";$("bVerdict").className=win?"w":"l";
+      if(!win)sad();else if(nextName)beep(880,.25,"triangle",.07);else fanfare();
+      $("bTour").hidden=!nextName;$("bOk").hidden=false;$("bOk").focus({preventScroll:true})};
+    const next=()=>{
+      if(k===3)return finish();
+      $("bj"+k).classList.add("think");drum();
+      // 1-1 になったあとの最後のジャッジは長めにためる
+      const wait=k===2&&a===b?1600:k===2?1100:800;
+      tm=setTimeout(()=>{clearInterval(roll);reveal();tm=setTimeout(next,450)},wait);
+    };
+    tm=setTimeout(next,400);
+    $("bSkip").onclick=()=>{clearTimeout(tm);clearInterval(roll);while(k<3)reveal(true);finish()};
+    $("bOk").onclick=()=>{$("battle").hidden=true;done()};
+    // この大会の残りの試合は発表を出さずに結果まで進む
+    $("bTour").onclick=()=>{clearTimeout(tm);clearInterval(roll);tourSkip=true;$("battle").hidden=true;done()};
+  });
+}
+
+async function spin(){
+  if(busy)return;
+  if(st.over&&!st.shown){showResult();return}
+  if(st.over){newGame();fresh.clear();render();say("新しいキャリアが始まる","15歳。体力の強さも衰え方も、人によって違う。今回はどんなキャリアになるだろう。");return}
+  busy=true;$("go").disabled=true;document.body.classList.remove("fever");
+  const res=STATS.map(()=>roll());
+  const els=STATS.map(([k])=>$("r-"+k));
+  els.forEach(e=>{e.classList.remove("seven","pop");e.classList.add("spin")});
+  let n=0;
+  const tick=setInterval(()=>{els.forEach(e=>{if(e.classList.contains("spin"))e.querySelector("span").textContent=Math.floor(Math.random()*10)});if(n++%4===0)kick();else beep(2400,.02,"square",.015)},75);
+  await new Promise(r=>setTimeout(r,300));
+  for(let i=0;i<res.length;i++){
+    await new Promise(r=>setTimeout(r,120));
+    const e=els[i];e.classList.remove("spin");e.querySelector("span").textContent=res[i];e.classList.add("pop");
+    if(res[i]===7){e.classList.add("seven");beep(1046,.18,"triangle",.08)}else beep(520+i*50,.07)
+  }
+  clearInterval(tick);
+
+  st.t++;st.ph=st.t%3;st.age=15+Math.floor(st.t/3)+st.ph/3;st.spins++;
+  const sevens=res.filter(x=>x===7).length,fever=sevens>=3;
+  const ageM=st.age<15?.8:st.age>=28?.8:1;
+  const mult=1.5*ageM*(fever?2:1)*(st.aw?2:1)*(st.inj?.3:1)*(st.slump?.6:1)*(st.dl?1.08:1);
+  STATS.forEach(([k],i)=>st.v[k]+=Math.round(res[i]*mult));
+  const gain=res.reduce((a,b)=>a+b,0);
+  let title=fever?`FEVER！ 7が${sevens}つで得点2倍`:sevens?`7が${sevens}つ`:`バトル力 +${Math.round(gain*mult)}`;
+  let body=st.inj?`${st.injName}のリハビリ中。思うように練習できない。`:LINES[STATS[res.indexOf(Math.max(...res))][0]];
+  let jd=null;
+
+  // 体力：落ちはじめる年齢を過ぎると毎年減る。30歳からは減り方が速くなる
+  if(st.age>=st.A){if(!st.tired){st.tired=1;body+=" 最近、練習のあとの疲れが抜けにくい。"}if(st.S<30&&!st.lowNote){st.lowNote=1;body+=" 体が思うように動かない日が増えてきた。"}st.S-=st.rate*(st.age>=30?1.6:1)*(st.sp?.8:1)*(st.dl?1.1:1)/3}
+
+  // けが・大けが・覚醒
+  let event="";
+  if(st.inj){st.inj--;if(!st.inj)body+=" けがが治った。"}
+  else if(Math.random()<.035){
+    if(Math.random()<.05){st.over="injury";event="big"}
+    else{const [nm]=pick(INJ);st.inj=3+Math.floor(Math.random()*4);st.injName=nm;st.S-=rnd(5,15);st.aw=0;event="inj";st.injN++;st.log.push([st.age,`けが：${nm}`,"inj"])}
+  }
+  if(st.slump)st.slump--;
+  if(st.aw)st.aw--;
+  else if(!st.inj&&!st.over&&Math.random()<.017){st.aw=4;event="aw";st.awN++;st.log.push([st.age,"覚醒","aw"])}
+
+  // そのほかのイベント（けが・覚醒がなかった期に、ときどき起きる）
+  let life=null;
+  if(!event&&!st.inj&&!st.over){life=lifeEvent()}
+
+  if(event==="big"){const bn=pick(BIG);st.log.push([st.age,`大けが：${bn}`,"inj"]);title="大けが";body=`${bn}。医師から競技を続けるのは難しいと告げられた。${ageText()}で引退。${bestText()}。`;sad();
+    await showEvent("bad","大けが",bn,"医師から、競技を続けるのは難しいと告げられた。",["現役を引退する"])}
+  else if(event==="inj"){title=`けが：${st.injName}`;body=`${st.inj}期は思うように練習できない。`;sad();
+    await showEvent("bad","けが",st.injName,"痛みをこらえて練習を続けたが、無理はできない。",[`約${Math.round(st.inj*4)}か月、思うように練習できず成長がにぶる`,"体にダメージが残った","けがの間は大会に出られず、技も覚えない"])}
+  else if(event==="aw"){const tx=pick(AWAKE);title="覚醒！";body=tx;[0,7,12,19,24].forEach((n,k)=>setTimeout(()=>beep(440*2**(n/12),.2,"triangle",.07),k*80));
+    await showEvent("good","覚醒","覚醒！",tx,["しばらくの間、成長が大きく伸びる","7が出やすくなる","大会で少し有利、レアな技も出やすい"])}
+  else if(life){title=life.title;body=life.text;await showEvent(life.good?"good":"bad",life.kind,life.title,life.text,life.fx)}
+
+  if(!st.over&&st.S<=0){st.over="retire";title="引退";body=`体力が限界をむかえた。${ageText()}で現役を引退。${bestText()}。`;sad()}
+
+  // 大会シーズン：前半は競技ブレイキン、後半は Red Bull BC One（どちらも年に1回。けがの間は欠場）
+  if(!st.over){
+    const bon=(st.S<30?.9:1)*(1+.03*sevens)*(st.aw?1.05:1);
+    const notes=[];
+    const fightChain=async(evs)=>{ // 同じ期に続けて戦う大会。全部勝てば true
+      for(const ev of evs){const t=await tournament(ev,bon);jd=t.j;
+        if(t.win){title=`${stName(ev)} 優勝！`;notes.push(ev.story);st.log.push([st.age,`${ev.s} 優勝（決勝 vs ${t.rv} ${t.sc}）`,"win"])}
+        else{st.losses++;title=`${stName(ev)} ${t.round}`;notes.push(`${t.fight}で ${t.rv} に${t.sc}で敗退。`);st.log.push([st.age,`${ev.s} ${t.round}（vs ${t.rv} ${t.sc}）`,"lose"]);return [false,t]}}
+      return [true,null]};
+    if(st.ph===0){
+      st.seedJP=0;st.seedWF=0;st.plan=["","",""];st.yr=["","",""];
+      const {evs,i:oi,crew}=pickOpen();
+      st.plan[0]=evs.length>1?`${evs[0].s} → ${evs.at(-1).s}`:evs[0].s;
+      notes.push(`今年の前期は「${evs[0].n}」に${crew?"クルーで":""}出場。`);
+      if(st.inj){notes.push("……のはずが、けがで欠場。");st.yr[0]="欠場（けが）";st.log.push([st.age,`${evs[0].s} 欠場（けが）`,"inj"])}
+      else{const [ok,t]=await fightChain(evs);
+        if(ok){
+          if(crew)st.crewBest=evs.at(-1).s;else{st.opBest=Math.max(st.opBest,oi);st.opWins++}
+          st.titles.push(evs.at(-1).s);st.yr[0]="優勝";
+          if(!crew&&oi===ALIVE){st.seedJP=1;notes.push("今年の BC One は日本予選からシードで出場。")}
+        }else st.yr[0]=t.round}
+    }else if(st.ph===1){
+      if(!st.wdOk&&wdOpen()){st.wdOk=1;notes.push("バトル力が上がり、競技の大会（全日本ブレイキン選手権）に出られるようになった。")}
+      st.plan[1]=wdOpen()?WD[Math.min(st.wd,2)].s:"まだ出られない";
+      if(!wdOpen()){}
+      else{
+      const e=Math.min(st.wd,2),ev=WD[e];
+      if(power()>=ev.need){
+        if(st.inj){notes.push(`けがで${ev.s}は欠場。`);st.yr[1]="欠場（けが）";st.log.push([st.age,`${ev.s} 欠場（けが）`,"inj"])}
+        else{
+          const t=await tournament(ev,bon);jd=t.j;st.yr[1]=t.round;
+          if(t.reached>=2)st.seedJP=1;
+          if(t.win){
+            if(st.wd<3)st.wd++;st.wdBest=Math.max(st.wdBest,e);st.titles.push(ev.s);
+            if(e===2)st.seedWF=1;
+            title=`${stName(ev)} 優勝！`;notes.push(`決勝 vs ${t.rv}、${t.sc}で勝利。${ev.story}`);
+            st.log.push([st.age,`${ev.s} 優勝（決勝 vs ${t.rv} ${t.sc}）`,"win"]);
+          }else{
+            st.losses++;title=`${stName(ev)} ${t.round}`;notes.push(`${t.fight}で ${t.rv} に${t.sc}で敗退。`);
+            st.log.push([st.age,`${ev.s} ${t.round}（vs ${t.rv} ${t.sc}）`,"lose"]);
+          }
+          if(st.seedWF)notes.push("今年の BC One は World Final にシードで出場！");
+          else if(st.seedJP&&!st.nextJP&&!st.nextWF)notes.push("今年の BC One は日本予選からシードで出場。");
+        }
+      }}
+    }else{
+      const s0=bcStart();st.nextJP=0;st.nextWF=0;st.plan[2]=`${BC[s0].s}から`;
+      if(power()<BC[s0].need)st.yr[2]="力が足りず出場なし";
+      if(power()>=BC[s0].need){
+        if(st.inj){notes.push(`けがで今年の BC One は欠場。`);st.yr[2]="欠場（けが）";st.log.push([st.age,"BC One 欠場（けが）","inj"])}
+        else{
+          if(s0>0)notes.push(s0===3?"シードで World Final へ直行。":"シードで日本予選から。");
+          for(let s=s0;s<4;s++){
+            const ev=BC[s],t=await tournament(ev,bon);jd=t.j;
+            if(t.win){
+              if(s>st.bcBest||st.bcBestR!=="優勝"&&s===st.bcBest){st.bcBest=s;st.bcBestR="優勝"}
+              st.log.push([st.age,`${ev.s} 優勝（決勝 vs ${t.rv} ${t.sc}）${s===s0&&s0?"・シード":""}`,"win"]);
+              title=`${stName(ev)} 優勝！`;notes.push(ev.story);
+              st.yr[2]=`${ev.s} 優勝`;
+              if(s===3){st.over="champ";st.titles.push("World Final");notes.push(`${ageText()}、世界王者に。`)}
+            }else{
+              st.losses++;st.yr[2]=`${ev.s} ${t.round}`;if(s>st.bcBest){st.bcBest=s;st.bcBestR=t.round}
+              title=`${stName(ev)} ${t.round}`;notes.push(`${t.fight}で ${t.rv} に${t.sc}で敗退。今年の BC One はここまで。`);
+              st.log.push([st.age,`${ev.s} ${t.round}（vs ${t.rv} ${t.sc}）`,"lose"]);
+              if(s===1&&t.reached>=2||s>=2)st.nextJP=1;
+              // Last Chance Cypher で負けても、30%で MVP 枠として World Final へ
+              if(s===2&&Math.random()<.3){
+                notes.pop();notes.push(`${t.fight}で ${t.rv} に敗退……したが、MVP枠で World Final へ！`);
+                st.log.push([st.age,"Last Chance Cypher の MVP 枠に選ばれる","ev"]);
+                await showEvent("good","MVP枠","MVP枠で World Final へ！","Last Chance Cypher では負けたが、大会を通したムーブが審査員に評価され、MVP枠に選ばれた。",["このまま World Final に出場する"]);
+                continue;
+              }
+              if(s===3&&t.reached>=3){st.nextWF=1;notes.push("来年は World Final にシードで招待。")}
+              else if(s===1)notes.push(st.nextJP?"ベスト4以上なので、来年は日本予選からシード。":"来年はもう一度地方予選から。");
+              break;
+            }
+          }
+        }
+      }
+    }
+    if(notes.length)body=notes.join(" ");
+  }
+
+  if(!st.inj&&event!=="big"){
+    const m=drawMove(sevens);
+    if(!owned[m]){owned[m]=1;fresh.add(m);st.newM++;save();toast(`NEW ${MOVES[m][2]}「${MOVES[m][1]}」`)}
+  }
+  if(fever&&!st.over){document.body.classList.add("fever");[0,3,7,12,15].forEach((n,k)=>setTimeout(()=>beep(659*2**(n/12),.15,"square",.05),k*90))}
+  if(st.over)body+=" もう一度押すと新しいキャリアへ。";
+  say(`${ageText()}　${title}`,body,jd);render();
+  if(st.over)setTimeout(()=>{if(st.over&&!st.shown)showResult()},st.over==="champ"?1600:1100);
+  busy=false;$("go").disabled=false;
+}
+
+function showResult(){
+  if(!st.over)return;st.shown=true;
+  const wins=st.log.filter(l=>l[2]==="win").length;
+  const head={champ:["世界王者","段ボール1枚から、世界の頂点へ。"],retire:["引退","体力の限界まで踊りきった。"],injury:["大けがで引退","まだ踊りたかった。"]}[st.over];
+  const rank=st.over==="champ"?"レジェンド":st.bcBest>=2||st.wdBest>=1||st.opBest>=6?"世界のトップ選手":st.bcBest>=1||st.wdBest>=0||st.opBest>=4?"日本のトップ選手":st.titles.length?"実力派":"ローカルの人気者";
+  const mx=Math.max(...Object.values(st.v),1);
+  $("resBody").innerHTML=`<div class="top"><p class="rk">${esc(rank)}</p><h2>${esc(head[0])}</h2><p class="lead">${esc(head[1])}</p></div><div class="in">
+  <div class="nums"><div><b>${Math.floor(st.age)}</b>歳で引退</div><div><b>${wins}</b>回 優勝</div><div><b>${st.losses}</b>回 敗戦</div><div><b>${power()}</b>バトル力</div><div><b>${st.injN}</b>回 けが</div><div><b>${st.awN}</b>回 覚醒</div></div>
+  <p class="best">${esc(bestText())}</p>
+  <h3>能力</h3><div class="sts">${STATS.map(([k,n])=>`<div><span>${n}</span><i style="width:${st.v[k]/mx*100}%"></i><b>${st.v[k]}</b></div>`).join("")}</div>
+  <h3>キャリアの記録</h3><ol class="log">${st.log.length?st.log.map(l=>`<li class="L${l[2]}"><span>${Math.floor(l[0])}歳</span>${esc(l[1])}</li>`).join(""):"<li>大会に出る前にキャリアが終わった</li>"}</ol>
+  <p class="foot">このキャリアで覚えた新しい技：${st.newM}個　図鑑 ${Object.keys(owned).length}/${MOVES.length}</p></div>`;
+  $("result").hidden=false;document.querySelector(".res").scrollTop=0;$("resNew").focus({preventScroll:true});
+}
+$("resNew").addEventListener("click",()=>{$("result").hidden=true;if(!busy)spin()});
+$("resClose").addEventListener("click",()=>{$("result").hidden=true});
+$("result").addEventListener("click",e=>{if(e.target.id==="result")$("result").hidden=true});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){$("result").hidden=true;if(!$("battle").hidden&&!$("bSkip").hidden)$("bSkip").click()}});
+$("go").addEventListener("click",spin);
+$("skipAll").addEventListener("click",()=>{skipAll=!skipAll;try{localStorage.setItem("bkf-skip",skipAll?"1":"0")}catch(e){}render()});
+document.addEventListener("keydown",e=>{if(e.code==="Space"&&e.target===document.body){e.preventDefault();spin()}});
+document.querySelectorAll(".gsel button").forEach(b=>b.addEventListener("click",()=>{if(busy)return;g=b.dataset.g;try{localStorage.setItem("bkf-g",g)}catch(e){}render()}));
+$("reset").addEventListener("click",()=>{if(busy)return;newGame();fresh.clear();render();say("最初から","図鑑はそのまま。15歳、もう一度公園のサイファーから。")});
+let armT;
+$("wipe").addEventListener("click",()=>{const b=$("wipe");
+  if(!b.classList.contains("armed")){b.classList.add("armed");b.textContent="もう一度押すと全部消える";clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove("armed");b.textContent="図鑑をリセット"},3000);return}
+  clearTimeout(armT);owned={};fresh.clear();save();b.classList.remove("armed");b.textContent="図鑑をリセット";render();toast("図鑑をリセットしました")});
+
+load();newGame();render();
+}
+</script>
+</body>
+</html>
